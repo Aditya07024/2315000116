@@ -25,7 +25,7 @@ function PriorityCard({ notification, rank }) {
       variant="outlined"
       sx={{
         mb: 1.5,
-        borderLeft: 4,
+        border: 2,
         borderColor: `${TYPE_COLOR[notification.Type] || "primary"}.main`,
         transition: "box-shadow 0.2s",
         "&:hover": { boxShadow: 3 },
@@ -81,6 +81,10 @@ export default function PriorityInboxPage() {
   const { priorityNotifications, priorityLoading, error, loadPriorityNotifications } =
     useNotifications();
 
+  const uniqueNotifications = Array.from(
+    new Map(priorityNotifications.map((n) => [n.ID, n])).values()
+  );
+
   useEffect(() => {
     Log("info", "page", "PriorityInboxPage mounted");
     loadPriorityNotifications(10);
@@ -113,7 +117,7 @@ export default function PriorityInboxPage() {
         </Alert>
       )}
 
-      {!priorityLoading && !error && priorityNotifications.length === 0 && (
+      {!priorityLoading && !error && uniqueNotifications.length === 0 && (
         <Box display="flex" flexDirection="column" alignItems="center" py={8} color="text.secondary">
           <StarIcon sx={{ fontSize: 56, mb: 1, opacity: 0.3 }} />
           <Typography variant="body1">No priority notifications yet</Typography>
@@ -121,9 +125,9 @@ export default function PriorityInboxPage() {
       )}
 
       {!priorityLoading &&
-        priorityNotifications.map((n, idx) => (
+        uniqueNotifications.map((n, idx) => (
           <PriorityCard
-            key={n.ID ?? idx}
+            key={n.ID}
             notification={n}
             rank={idx + 1}
           />

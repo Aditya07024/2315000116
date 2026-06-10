@@ -65,7 +65,6 @@ class MinHeap {
   }
 }
 
-const priorityHeap = new MinHeap();
 
 async function fetchNotifications(token, { limit, page, notification_type } = {}) {
   await log("debug", "repository", `Fetching notifications from test server limit=${limit} page=${page} type=${notification_type}`);
@@ -92,31 +91,17 @@ async function buildPriorityInbox(token) {
   await log("debug", "repository", "Building priority inbox from notifications");
   const allNotifications = await fetchNotifications(token);
 
-  const fresh = new MinHeap();
+  const heap = new MinHeap();
   for (const n of allNotifications) {
-    fresh.push(n);
+    heap.push(n);
   }
 
-  const top = fresh.getTopN();
-  for (const n of top) {
-    priorityHeap.push(n);
-  }
-
-  await log("info", "repository", `Priority inbox built with ${priorityHeap.size()} notifications`);
-  return priorityHeap.getTopN();
-}
-
-function getPriorityInbox() {
-  return priorityHeap.getTopN();
-}
-
-function ingestNotification(notification) {
-  priorityHeap.push(notification);
+  const result = heap.getTopN();
+  await log("info", "repository", `Priority inbox built with ${result.length} notifications`);
+  return result;
 }
 
 module.exports = {
   fetchNotifications,
   buildPriorityInbox,
-  getPriorityInbox,
-  ingestNotification,
 };

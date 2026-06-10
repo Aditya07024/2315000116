@@ -26,7 +26,7 @@ function NotificationCard({ notification, viewed, onView }) {
       sx={{
         mb: 1.5,
         opacity: viewed ? 0.7 : 1,
-        borderLeft: 4,
+        border: 2,
         borderColor: `${TYPE_COLOR[notification.Type] || "primary"}.main`,
         transition: "box-shadow 0.2s",
         "&:hover": { boxShadow: 3 },
